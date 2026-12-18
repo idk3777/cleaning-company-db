@@ -1,0 +1,124 @@
+@startuml
+hide circle
+skinparam linetype ortho
+
+entity clients {
+  * client_id : int <<PK>>
+  --
+  full_name : varchar
+  phone : varchar
+  email : varchar
+}
+entity object_types {
+  * object_type_id : int <<PK>>
+  type_name : varchar
+}
+entity objects {
+  * object_id : int <<PK>>
+  client_id : int <<FK>>
+  object_type_id : int <<FK>>
+  address : varchar
+  area_m2 : decimal
+}
+entity services {
+  * service_id : int <<PK>>
+  service_name : varchar
+}
+entity tariffs {
+  * tariff_id : int <<PK>>
+  service_id : int <<FK>>
+  object_type_id : int <<FK>>
+  price_per_m2 : decimal
+  min_price : decimal
+}
+entity orders {
+  * order_id : int <<PK>>
+  object_id : int <<FK>>
+  service_id : int <<FK>>
+  status_id : int <<FK>>
+  scheduled_at : datetime
+  area_m2 : decimal
+  total_price : decimal
+}
+entity order_statuses {
+  * status_id : int <<PK>>
+  status_name : varchar
+}
+entity employees {
+  * employee_id : int <<PK>>
+  full_name : varchar
+  hourly_rate : decimal
+}
+entity order_assignments {
+  * assignment_id : int <<PK>>
+  order_id : int <<FK>>
+  employee_id : int <<FK>>
+}
+entity status_history {
+  * history_id : int <<PK>>
+  order_id : int <<FK>>
+  old_status_id : int <<FK>>
+  new_status_id : int <<FK>>
+}
+entity consumables {
+  * consumable_id : int <<PK>>
+  consumable_name : varchar
+}
+entity warehouses {
+  * warehouse_id : int <<PK>>
+  warehouse_name : varchar
+}
+entity stock_movements {
+  * movement_id : int <<PK>>
+  warehouse_id : int <<FK>>
+  consumable_id : int <<FK>>
+  quantity : decimal
+}
+entity order_consumables {
+  * order_consumable_id : int <<PK>>
+  order_id : int <<FK>>
+  consumable_id : int <<FK>>
+  quantity : decimal
+  unit_cost : decimal
+}
+entity payments {
+  * payment_id : int <<PK>>
+  order_id : int <<FK>>
+  amount : decimal
+}
+entity reviews {
+  * review_id : int <<PK>>
+  order_id : int <<FK>>
+  rating : int
+}
+entity shifts {
+  * shift_id : int <<PK>>
+  shift_name : varchar
+}
+entity employee_shifts {
+  * employee_shift_id : int <<PK>>
+  employee_id : int <<FK>>
+  shift_id : int <<FK>>
+  shift_date : date
+}
+
+clients ||--o{ objects
+object_types ||--o{ objects
+services ||--o{ tariffs
+object_types ||--o{ tariffs
+objects ||--o{ orders
+services ||--o{ orders
+order_statuses ||--o{ orders
+orders ||--o{ order_assignments
+employees ||--o{ order_assignments
+orders ||--o{ status_history
+order_statuses ||--o{ status_history
+orders ||--o{ order_consumables
+consumables ||--o{ order_consumables
+warehouses ||--o{ stock_movements
+consumables ||--o{ stock_movements
+orders ||--o{ payments
+orders ||--o| reviews
+employees ||--o{ employee_shifts
+shifts ||--o{ employee_shifts
+@enduml
